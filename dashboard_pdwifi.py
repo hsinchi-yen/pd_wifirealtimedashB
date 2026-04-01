@@ -612,9 +612,14 @@ class DashboardApp(QMainWindow):
         self.btn_export_log = QPushButton("Log Export")
         self.btn_export_log.setCursor(Qt.PointingHandCursor)
         self.btn_export_log.clicked.connect(self.export_logs)
-        
+
+        self.btn_del_all_logs = QPushButton("Del All Logs 一鍵清除")
+        self.btn_del_all_logs.setCursor(Qt.PointingHandCursor)
+        self.btn_del_all_logs.clicked.connect(self.delete_all_logs)
+
         bottom_bar.addWidget(self.btn_export_log)
         bottom_bar.addWidget(self.path_label)
+        bottom_bar.addWidget(self.btn_del_all_logs)
         bottom_bar.addStretch()
         bottom_bar.addWidget(self.btn_theme)
         bottom_bar.addWidget(self.btn_choose_folder)
@@ -679,9 +684,11 @@ class DashboardApp(QMainWindow):
         btn_style = f"QPushButton {{ background-color: {t['table_header_bg']}; color: {t['text']}; border: 1px solid {t['border']}; border-radius: 5px; padding: 10px 18px; font-size: 16pt; font-weight: bold; }} QPushButton:hover {{ background-color: {t['border']}; }}"
         combo_style = f"QComboBox {{ background-color: {t['table_header_bg']}; color: {t['text']}; border: 1px solid {t['border']}; font-size: 16pt; padding: 5px; }}"
         all_btns = [self.btn_theme, self.btn_choose_folder, self.btn_refresh, self.btn_toggle_fullscreen,
-                    self.btn_export_log, self.btn_history, self.btn_toggle_chart] + list(getattr(self, 'pagination_btns', []))
+                    self.btn_export_log, self.btn_del_all_logs, self.btn_history, self.btn_toggle_chart] + list(getattr(self, 'pagination_btns', []))
+        del_btn_style = f"QPushButton {{ background-color: #7B1C1C; color: #FFFFFF; border: 1px solid {t['fail']}; border-radius: 5px; padding: 10px 18px; font-size: 16pt; font-weight: bold; }} QPushButton:hover {{ background-color: {t['fail']}; color: #FFFFFF; }}"
         for btn in all_btns:
             btn.setStyleSheet(btn_style)
+        self.btn_del_all_logs.setStyleSheet(del_btn_style)
         self.cb_history_date.setStyleSheet(combo_style)
         self.cb_history_hour.setStyleSheet(combo_style)
         self.lbl_page_info.setStyleSheet(f"color: {t['text']};")
@@ -800,6 +807,31 @@ class DashboardApp(QMainWindow):
         if self.needs_refresh:
             self.refresh_dashboard()
             self.needs_refresh = False
+
+    def delete_all_logs(self):
+        txt_files = [f for f in os.listdir(self.watch_path) if f.endswith(".txt")]
+        if not txt_files:
+            QMessageBox.information(self, "提示", "目錄內目前沒有任何 .txt 檔案。")
+            return
+        reply = QMessageBox.warning(
+            self, "確認刪除",
+            f"即將刪除 {self.watch_path} 內的\n\n{len(txt_files)} 個 .txt 檔案，此操作無法復原！\n\n確定要繼續嗎？",
+            QMessageBox.Yes | QMessageBox.No,
+            QMessageBox.No
+        )
+        if reply != QMessageBox.Yes:
+            return
+        errors = []
+        for f in txt_files:
+            try:
+                os.remove(os.path.join(self.watch_path, f))
+            except Exception as e:
+                errors.append(f"{f}: {e}")
+        if errors:
+            QMessageBox.critical(self, "部分刪除失敗", "以下檔案無法刪除：\n" + "\n".join(errors))
+        else:
+            QMessageBox.information(self, "完成", f"已成功清除 {len(txt_files)} 個檔案。")
+        self.reset_dashboard()
 
     def export_logs(self):
         product = self.input_product.text().strip()
