@@ -498,21 +498,29 @@ class DashboardApp(QMainWindow):
         self.splitter = QSplitter(Qt.Horizontal)
         
         self.charts_frame = QFrame()
+        self.charts_frame.setMinimumWidth(480)
         charts_layout = QVBoxLayout(self.charts_frame)
+        charts_layout.setContentsMargins(8, 8, 8, 8)
+        charts_layout.setSpacing(0)
         self.daily_chart = DailyChart()
         self.minute_chart = MinuteChart()
         self.pie_chart = PassFailPieChart()
         
         left_widget = QWidget()
         left_layout = QVBoxLayout(left_widget)
-        left_layout.setContentsMargins(0, 0, 0, 0)
+        left_layout.setContentsMargins(0, 0, 4, 0)
+        left_layout.setSpacing(6)
         
         history_layout = QHBoxLayout()
+        history_layout.setSpacing(8)
         self.btn_history = QPushButton("歷史查詢: 關")
         self.btn_history.setCheckable(True)
+        self.btn_history.setMinimumHeight(44)
         self.btn_history.clicked.connect(self.toggle_history)
         self.cb_history_date = QComboBox()
+        self.cb_history_date.setMinimumHeight(44)
         self.cb_history_hour = QComboBox()
+        self.cb_history_hour.setMinimumHeight(44)
         self.cb_history_date.setVisible(False)
         self.cb_history_hour.setVisible(False)
         self.cb_history_date.currentTextChanged.connect(self.on_history_date_changed)
@@ -521,41 +529,53 @@ class DashboardApp(QMainWindow):
         history_layout.addWidget(self.btn_history)
         history_layout.addWidget(self.cb_history_date)
         history_layout.addWidget(self.cb_history_hour)
+        history_layout.addStretch()
         left_layout.addLayout(history_layout)
         
         self.btn_toggle_chart = QPushButton("目前顯示: 每天測試數量 (點擊切換 5分區間)")
         self.btn_toggle_chart.setCursor(Qt.PointingHandCursor)
+        self.btn_toggle_chart.setMinimumHeight(44)
         self.btn_toggle_chart.clicked.connect(self.toggle_chart_view)
         
         self.chart_stack = QStackedWidget()
+        self.chart_stack.setMinimumHeight(200)
         self.chart_stack.addWidget(self.daily_chart)
         self.chart_stack.addWidget(self.minute_chart)
         
         left_layout.addWidget(self.btn_toggle_chart)
-        left_layout.addWidget(self.chart_stack)
+        left_layout.addWidget(self.chart_stack, stretch=1)
 
         charts_h_layout = QHBoxLayout()
+        charts_h_layout.setSpacing(8)
+        charts_h_layout.setContentsMargins(0, 0, 0, 0)
         charts_h_layout.addWidget(left_widget, 3)
         charts_h_layout.addWidget(self.pie_chart, 2)
         charts_layout.addLayout(charts_h_layout)
         self.splitter.addWidget(self.charts_frame)
 
         self.table_frame = QFrame()
+        self.table_frame.setMinimumWidth(300)
         table_layout = QVBoxLayout(self.table_frame)
+        table_layout.setContentsMargins(10, 10, 10, 10)
+        table_layout.setSpacing(8)
         self.tbl_title = QLabel("最新測試紀錄 (Latest Records)")
         self.tbl_title.setFont(QFont("DejaVu Sans", 16, QFont.Bold))
+        self.tbl_title.setMinimumHeight(36)
+        self.tbl_title.setContentsMargins(4, 0, 0, 0)
         
         self.table = QTableWidget(0, 4)
         self.table.setHorizontalHeaderLabels(["DateTime", "SN", "Result", "Duration"])
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.table.horizontalHeader().setMinimumSectionSize(60)
         self.table.verticalHeader().setVisible(False)
         self.table.setEditTriggers(QTableWidget.NoEditTriggers)
         self.table.setSelectionMode(QTableWidget.NoSelection)
         self.table.setFocusPolicy(Qt.NoFocus)
-        self.table.verticalHeader().setDefaultSectionSize(60)
+        self.table.verticalHeader().setDefaultSectionSize(52)
+        self.table.setWordWrap(False)
         
         table_layout.addWidget(self.tbl_title)
-        table_layout.addWidget(self.table)
+        table_layout.addWidget(self.table, stretch=1)
         
         # Pagination Layout
         self.pagination_layout = QHBoxLayout()
@@ -563,12 +583,15 @@ class DashboardApp(QMainWindow):
         self.btn_prev_page = QPushButton("< 上一頁")
         self.lbl_page_info = QLabel("第 1/1 頁 (共 0 筆)")
         self.lbl_page_info.setAlignment(Qt.AlignCenter)
-        self.lbl_page_info.setFont(QFont("DejaVu Sans", 16, QFont.Bold))
+        self.lbl_page_info.setFont(QFont("DejaVu Sans", 14, QFont.Bold))
+        self.lbl_page_info.setMinimumHeight(44)
         self.btn_next_page = QPushButton("下一頁 >")
         self.btn_last_page = QPushButton("最後一頁 >>")
         
         self.pagination_btns = [self.btn_first_page, self.btn_prev_page, self.btn_next_page, self.btn_last_page]
-        for btn in self.pagination_btns: btn.setCursor(Qt.PointingHandCursor)
+        for btn in self.pagination_btns:
+            btn.setCursor(Qt.PointingHandCursor)
+            btn.setMinimumHeight(44)
         
         self.btn_first_page.clicked.connect(self.go_first_page)
         self.btn_prev_page.clicked.connect(self.go_prev_page)
@@ -585,6 +608,7 @@ class DashboardApp(QMainWindow):
         
         self.splitter.addWidget(self.table_frame)
         self.splitter.setSizes([900, 700])
+        self.splitter.setChildrenCollapsible(False)
         main_layout.addWidget(self.splitter, stretch=1)
 
         # === Bottom bar ===
